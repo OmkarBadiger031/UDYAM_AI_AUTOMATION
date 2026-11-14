@@ -4,40 +4,46 @@
 
 ## Project Overview
 
-An AI-assisted MSME Udyam Registration automation project developed using Python, Google Gemini AI, Pydantic, and Playwright.
+Udyam AI Automation is an educational Python project designed to assist with the preparation and validation of MSME Udyam registration information.
+
+The project uses Python, Google Gemini AI, Pydantic, and Playwright to process business information, identify missing fields, validate data, and support browser-based form interactions.
 
 The system is designed to:
 
 1. Read business information from a local TXT file.
 2. Extract structured information using Google Gemini AI.
 3. Convert extracted information into structured JSON.
-4. Validate information using Pydantic models and validation rules.
-5. Identify missing or incorrect information.
-6. Suggest relevant NIC codes.
+4. Validate information using Pydantic models and business rules.
+5. Identify missing or invalid information.
+6. Generate NIC code recommendations.
 7. Inspect supported fields on the Udyam registration portal.
-8. Support browser automation for supported form interactions.
+8. Support browser automation for explicitly mapped fields.
 9. Detect validation errors and verify entered information.
 10. Stop before final registration submission.
 
 ## Key Features
 
-- AI-powered information extraction.
-- Structured data validation.
-- NIC code recommendations.
+- AI-assisted information extraction.
+- Structured JSON generation.
+- Pydantic-based data validation.
+- Business rule validation.
 - Missing information detection.
-- Playwright browser automation.
-- Form field inspection.
+- NIC code recommendation workflow.
+- Playwright browser automation components.
+- Portal field inspection.
 - Privacy-conscious logging and report generation.
 - Automated test coverage.
 - Dry-run safety mode.
 - Final submission protection.
+
+**Implementation note:** Some integrations remain unverified. Gemini API integration has not been tested with a configured API key, confirmed portal field mappings are currently empty, and live portal automation has not been independently tested.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Core programming language |
-| Google Gemini AI | Information extraction |
+| Google Gemini AI | AI-assisted information extraction |
 | Pydantic | Data validation and structured models |
 | Playwright | Browser automation |
 | pytest | Automated testing |
@@ -47,23 +53,23 @@ The system is designed to:
 
 ```text
 UDYAM_AI_AUTOMATION/
-â”‚
-â”œâ”€â”€ ai/
-â”œâ”€â”€ automation/
-â”œâ”€â”€ reports/
-â”œâ”€â”€ tests/
-â”œâ”€â”€ utils/
-â”œâ”€â”€ validation/
-â”œâ”€â”€ input/
-â”œâ”€â”€ output/
-â”œâ”€â”€ logs/
-â”‚
-â”œâ”€â”€ config.py
-â”œâ”€â”€ main.py
-â”œâ”€â”€ requirements.txt
-â”œâ”€â”€ pytest.ini
-â”œâ”€â”€ .env.example
-â””â”€â”€ README.md
+|
++-- ai/
++-- automation/
++-- reports/
++-- tests/
++-- utils/
++-- validation/
++-- input/
++-- output/
++-- logs/
+|
++-- config.py
++-- main.py
++-- requirements.txt
++-- pytest.ini
++-- .env.example
++-- README.md
 ```
 
 ## Installation and Setup
@@ -71,7 +77,7 @@ UDYAM_AI_AUTOMATION/
 ### 1. Clone the repository
 
 ```powershell
-git clone <your-github-repository-url>
+git clone https://github.com/OmkarBadiger031/UDYAM_AI_AUTOMATION.git
 cd UDYAM_AI_AUTOMATION
 ```
 
@@ -91,9 +97,9 @@ python -m venv venv
 
 Create a local `.env` file using `.env.example` as a reference.
 
-Configure your Gemini API key locally.
+Configure the Gemini API key locally if you intend to test Gemini integration.
 
-**Never upload `.env` or API keys to GitHub.**
+**Never upload `.env` files or API keys to GitHub.**
 
 ## Running Automated Tests
 
@@ -107,17 +113,23 @@ Latest recorded test result:
 
 **147 passed**
 
-Automated test results verify tested application behavior but do not establish that the live government portal workflow works correctly.
+Automated tests verify tested application behavior. They do not establish that the live government portal workflow works correctly.
 
 ## Safety and Limitations
 
+The project includes safety controls for demonstration and testing.
+
 - Dry-run mode is enabled by default.
 - Browser automation is skipped in dry-run mode.
-- Earlier processing steps may still read the configured input file and send information to the configured Gemini API.
+- Earlier processing steps may still read the configured input file.
+- If Gemini is configured, earlier processing steps may transmit information to the configured API provider.
 - Final registration submission is blocked by project safety configuration.
 - OTP and CAPTCHA handling require manual interaction.
 - Final registration submission is not automated.
-- Use synthetic business information for testing.
+- Confirmed portal field mappings are currently empty.
+- Live browser form filling has not been independently verified.
+
+**Important:** Use only fictional business information when testing or demonstrating this project. Do not use real Aadhaar, PAN, GSTIN, bank account, or other sensitive information in sample files.
 
 ## Privacy and Security
 
@@ -128,19 +140,24 @@ The project includes best-effort privacy safeguards:
 - Safer logging.
 - API key protection through environment configuration.
 
-Pattern-based redaction cannot guarantee that every sensitive value is removed. Information processed by Gemini may be transmitted to the configured API provider.
+Pattern-based redaction cannot guarantee that every sensitive value is removed.
 
-Review data handling requirements before using real business information.
+Information processed by Gemini may be transmitted to the configured API provider. Review applicable data handling requirements before using any real business information.
+
+SubmitGuard provides an additional browser-side precaution. It is not an absolute security boundary or a guarantee that every possible submission mechanism is blocked.
 
 ## Verification Status
 
 | Area | Status |
 |---|---|
-| Automated tests | 147 passed |
-| Dry-run safety checks | Passed |
-| SubmitGuard tests | Passed |
+| Automated test suite | 147 passed |
+| Dry-run configuration | Verified enabled |
+| Final submission blocking configuration | Verified enabled |
+| SubmitGuard | Automated tests passed; not an absolute guarantee |
 | Privacy-related tests | Passed |
-| Live portal end-to-end workflow | Not independently verified |
+| Gemini API integration | Not verified with a configured API key |
+| Confirmed portal field mappings | Currently empty |
+| Live portal automation | Not tested |
 | Independent security audit | Not performed |
 
 ## Disclaimer
@@ -148,3 +165,5 @@ Review data handling requirements before using real business information.
 This is an educational internship project developed for learning and demonstration purposes.
 
 It is not an official Udyam application or government service and is not a substitute for the official registration process.
+
+The project does not guarantee successful registration, government portal compatibility, or complete prevention of every possible browser submission action.

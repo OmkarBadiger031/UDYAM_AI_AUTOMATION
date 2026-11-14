@@ -54,3 +54,9 @@ output/
 *.before_*_backup
 *.step*_backup
 *.damaged_backup.py
+
+# Documentation backups
+README.md.before_*
+
+# Local demo business data
+input/demo_business_data.txt

@@ -1,3 +1,4 @@
+
 """Business rules for Udyam registration.
 
 Implements government rules:
@@ -52,13 +53,22 @@ OPTIONAL_FIELDS = [
 class BusinessRuleViolation:
     """A single business rule violation."""
 
-    def __init__(self, rule: str, message: str, severity: str = "error"):
+    def __init__(
+        self,
+        rule: str,
+        message: str,
+        severity: str = "error",
+    ):
         self.rule = rule
         self.message = message
         self.severity = severity  # error, warning, info
 
     def to_dict(self) -> dict[str, Any]:
-        return {"rule": self.rule, "message": self.message, "severity": self.severity}
+        return {
+            "rule": self.rule,
+            "message": self.message,
+            "severity": self.severity,
+        }
 
 
 class BusinessRulesEngine:
@@ -66,16 +76,21 @@ class BusinessRulesEngine:
 
     def __init__(self, data: UdyamRegistrationData | dict[str, Any]):
         if isinstance(data, dict):
-            from validation.models import UdyamRegistrationData
-
-            self.data = UdyamRegistrationData(**data) if data else UdyamRegistrationData()
+            self.data = (
+                UdyamRegistrationData(**data)
+                if data
+                else UdyamRegistrationData()
+            )
         else:
             self.data = data
+
         self.violations: list[BusinessRuleViolation] = []
 
     def evaluate_all(self) -> list[BusinessRuleViolation]:
         """Run all business rules and return violations."""
+
         self.violations = []
+
         self._check_pan_mandatory()
         self._check_aadhaar_required()
         self._check_one_registration()
@@ -85,11 +100,14 @@ class BusinessRulesEngine:
         self._check_employee_declaration()
         self._check_gst_applicability()
         self._check_date_logic()
+
         return self.violations
 
     def _check_pan_mandatory(self) -> None:
         """PAN is mandatory for Udyam registration since 01.04.2021."""
+
         pan = self._flat("pan_number")
+
         if not pan:
             self.violations.append(
                 BusinessRuleViolation(
@@ -100,8 +118,10 @@ class BusinessRulesEngine:
             )
 
     def _check_aadhaar_required(self) -> None:
-        """Aadhaar of proprietor/managing partner/karta/authorised signatory required."""
+        """Check whether entrepreneur information is available."""
+
         name = self.data.entrepreneur.name
+
         if not name:
             self.violations.append(
                 BusinessRuleViolation(
@@ -113,8 +133,15 @@ class BusinessRulesEngine:
 
     def _check_one_registration(self) -> None:
         """Only one Udyam Registration per enterprise."""
+
         prev = self.data.enterprise.previous_registration
-        if prev and prev.strip().upper() not in ("N/A", "NA", "NONE", ""):
+
+        if prev and prev.strip().upper() not in (
+            "N/A",
+            "NA",
+            "NONE",
+            "",
+        ):
             self.violations.append(
                 BusinessRuleViolation(
                     "ONE_REGISTRATION",
@@ -126,7 +153,9 @@ class BusinessRulesEngine:
 
     def _check_investment_definition(self) -> None:
         """Investment excludes land, buildings, furniture, fittings."""
+
         inv = self.data.financial.investment
+
         if inv is not None:
             self.violations.append(
                 BusinessRuleViolation(
@@ -139,7 +168,9 @@ class BusinessRulesEngine:
 
     def _check_turnover_definition(self) -> None:
         """Turnover = total turnover minus export turnover."""
+
         tur = self.data.financial.turnover
+
         if tur is not None:
             self.violations.append(
                 BusinessRuleViolation(
@@ -151,7 +182,9 @@ class BusinessRulesEngine:
 
     def _check_nic_required(self) -> None:
         """NIC code required for each activity."""
+
         nics = self.data.nic_classifications
+
         if not nics:
             self.violations.append(
                 BusinessRuleViolation(
@@ -162,6 +195,7 @@ class BusinessRulesEngine:
             )
         else:
             has_primary = any(n.is_primary for n in nics)
+
             if not has_primary:
                 self.violations.append(
                     BusinessRuleViolation(
@@ -173,7 +207,9 @@ class BusinessRulesEngine:
 
     def _check_employee_declaration(self) -> None:
         """Employee declaration: no child labour."""
+
         total = self.data.employees.total
+
         if total is None:
             self.violations.append(
                 BusinessRuleViolation(
@@ -185,9 +221,15 @@ class BusinessRulesEngine:
 
     def _check_gst_applicability(self) -> None:
         """GSTIN required if liable under GST law."""
+
         gst = self.data.financial.gst_applicable
         gstin = self.data.financial.gstin
-        if gst and str(gst).strip().lower() == "yes" and not gstin:
+
+        if (
+            gst
+            and str(gst).strip().lower() == "yes"
+            and not gstin
+        ):
             self.violations.append(
                 BusinessRuleViolation(
                     "GSTIN_REQUIRED",
@@ -198,13 +240,16 @@ class BusinessRulesEngine:
 
     def _check_date_logic(self) -> None:
         """Commencement date should not be in the future."""
+
         date_str = self.data.enterprise.date_of_commencement
+
         if date_str:
             from datetime import datetime
 
             for fmt in ("%d/%m/%Y", "%d-%m-%Y", "%Y-%m-%d"):
                 try:
                     d = datetime.strptime(date_str.strip(), fmt)
+
                     if d > datetime.now():
                         self.violations.append(
                             BusinessRuleViolation(
@@ -213,13 +258,21 @@ class BusinessRulesEngine:
                                 "error",
                             )
                         )
+
                     break
+
                 except ValueError:
                     continue
 
     def _flat(self, key: str) -> Any:
-        raw = self.data if isinstance(self.data, dict) else self.data.model_dump()
-        return raw.get(key)
+        """Retrieve a top-level field, including excluded sensitive fields."""
+
+        if isinstance(self.data, dict):
+            return self.data.get(key)
+
+        return getattr(self.data, key, None)
 
     def to_dict(self) -> list[dict[str, Any]]:
+        """Convert all violations into dictionaries."""
+
         return [v.to_dict() for v in self.violations]
