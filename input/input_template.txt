@@ -1,0 +1,80 @@
+================================================================================
+MSME Udyam Registration - Input Template
+================================================================================
+
+Fill in your business details below. Leave a field blank if you do not have the
+information. Do not guess or fabricate values for an actual registration.
+
+This template supports both structured (Key: Value) and unstructured (free text)
+information. The AI extractor will interpret both formats.
+
+--------------------------------------------------------------------------------
+Entrepreneur Information
+--------------------------------------------------------------------------------
+Entrepreneur Name: <Your name exactly as on Aadhaar>
+Aadhaar-linked mobile: <Mobile number linked to Aadhaar>
+Email: <Your email address>
+
+--------------------------------------------------------------------------------
+Enterprise Information
+--------------------------------------------------------------------------------
+Enterprise Name: <Name of your business/enterprise>
+Organisation Type: <Proprietorship / Partnership / HUF / Company / LLP / Society / Trust / Co-operative>
+Business Activity: <Describe what your business does>
+Major Activity: <Manufacturing / Services>
+Date of Commencement: <DD/MM/YYYY when business started>
+Previous EM-II/UAM Registration Number: <N/A if none>
+
+--------------------------------------------------------------------------------
+Business Address (Office)
+--------------------------------------------------------------------------------
+Office Address: <Full office address>
+City: <City>
+District: <District>
+State: <State>
+PIN Code: <6-digit PIN code>
+
+--------------------------------------------------------------------------------
+Plant / Unit Details
+--------------------------------------------------------------------------------
+Plant Name: <Name of your main unit/plant>
+Plant Address: <Plant address>
+Plant District: <Plant district>
+Plant State: <Plant state>
+Plant PIN: <Plant PIN code>
+
+--------------------------------------------------------------------------------
+Bank Details
+--------------------------------------------------------------------------------
+Bank Name: <Bank name>
+IFSC Code: <11-character IFSC code>
+Bank Account Number: <Bank account number>
+
+--------------------------------------------------------------------------------
+Financial Information
+--------------------------------------------------------------------------------
+Investment in Plant & Machinery/Equipment (last year, INR): <Amount>
+Turnover (last year, INR): <Amount>
+GSTIN: <GSTIN if applicable, else N/A>
+GST Applicable: <Yes / No>
+
+--------------------------------------------------------------------------------
+Employment Information
+--------------------------------------------------------------------------------
+Male Employees: <Count>
+Female Employees: <Count>
+Other Employees: <Count>
+Total Employees: <Count>
+
+--------------------------------------------------------------------------------
+Optional Registrations
+--------------------------------------------------------------------------------
+Interested in GeM Portal: <Yes / No>
+Interested in TReDS Portal: <Yes / No>
+Interested in NCS Portal: <Yes / No>
+Interested in NSIC B2B Portal: <Yes / No>
+Interested in Skill India Digital Portal: <Yes / No>
+
+================================================================================
+END OF TEMPLATE
+================================================================================
