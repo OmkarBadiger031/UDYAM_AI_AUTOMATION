@@ -21,17 +21,17 @@ def read_text_file(file_path: str | Path) -> str:
     """
     path = Path(file_path)
     if not path.exists():
-        raise FileNotFoundError(f"Input file not found: {path}")
+        raise FileNotFoundError("Input file not found.")
 
     last_error: Optional[Exception] = None
     for encoding in ENCODINGS:
         try:
             content = path.read_text(encoding=encoding)
-            logger.info("Read file %s using encoding %s (%d chars)", path, encoding, len(content))
+            logger.info("Input file read successfully using encoding %s (%d chars)", encoding, len(content))
             return content
         except UnicodeDecodeError as exc:
             last_error = exc
-            logger.debug("Encoding %s failed for %s: %s", encoding, path, exc)
+            logger.debug("File decoding attempt failed using encoding %s", encoding)
             continue
 
     raise last_error or UnicodeDecodeError("unknown", b"", 0, 0, "no working encoding")
@@ -45,7 +45,7 @@ def read_text_file_safe(file_path: str | Path) -> tuple[str, bool]:
     try:
         return read_text_file(file_path), True
     except Exception as exc:  # noqa: BLE001 - we want to capture all errors
-        logger.warning("Failed to read %s: %s", file_path, exc)
+        logger.warning("File read failed (%s)", type(exc).__name__)
         return "", False
 
 

@@ -127,8 +127,11 @@ class NICMapper:
                 len(result.uncertain),
             )
         except Exception as exc:  # noqa: BLE001
-            logger.error("NIC mapping failed: %s", exc)
-            result.error = str(exc)
+            logger.error(
+                "NIC mapping failed (%s)",
+                type(exc).__name__,
+            )
+            result.error = "NIC mapping failed. Check application logs."
             result.success = False
 
         return result

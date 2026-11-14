@@ -2,6 +2,7 @@ from utils.privacy import (
     redact_text,
     redact_for_ai,
     sanitize_for_log,
+    is_sensitive_key,
 )
 
 
@@ -85,3 +86,21 @@ def test_sanitize_strings_inside_lists():
 
     assert "9876543210" not in result[0]
     assert result[1] == "Normal business information"
+
+
+# Regression tests for sensitive dictionary keys.
+
+def test_company_name_is_not_sensitive():
+    assert is_sensitive_key("company_name") is False
+
+
+def test_pan_number_is_sensitive():
+    assert is_sensitive_key("pan_number") is True
+
+
+def test_bank_account_number_is_sensitive():
+    assert is_sensitive_key("bank_account_number") is True
+
+
+def test_camel_case_pan_number_is_sensitive():
+    assert is_sensitive_key("panNumber") is True

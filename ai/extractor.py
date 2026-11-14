@@ -121,8 +121,11 @@ Return ONLY valid JSON.
             )
 
         except Exception as exc:
-            logger.error("Extraction failed: %s", exc)
-            result.error = str(exc)
+            logger.error(
+                "Extraction failed (%s)",
+                type(exc).__name__,
+            )
+            result.error = "Extraction failed. Check application logs."
             result.success = False
 
         return result

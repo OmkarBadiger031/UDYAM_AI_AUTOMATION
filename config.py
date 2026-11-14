@@ -6,6 +6,7 @@ Never hardcodes secrets. All secrets must come from the environment.
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -67,7 +68,7 @@ class AppConfig(BaseModel):
             raise ValueError("Credentials are not allowed in the portal URL.")
 
         if port not in (None, 443):
-            raise ValueError("Unexpected port in Udyam portal URL.")
+            raise ValueError("Unexpected port in portal URL.")
 
         if parsed.path != "/UdyamRegistration.aspx":
             raise ValueError("Unexpected Udyam portal URL path.")
@@ -118,7 +119,7 @@ class AppConfig(BaseModel):
 @lru_cache(maxsize=1)
 def get_config() -> AppConfig:
     """Return the cached application configuration."""
-    return AppConfig()
+    return AppConfig(**os.environ)
 
 
 def get_project_path(*parts: str) -> Path:

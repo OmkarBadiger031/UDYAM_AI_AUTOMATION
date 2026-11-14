@@ -29,7 +29,7 @@ class DropdownHandler:
         """Select an exact, unique option and verify the result."""
 
         if not isinstance(option_text, str) or not option_text.strip():
-            logger.warning("Invalid dropdown option: %s", field_label)
+            logger.warning("Invalid dropdown option.")
             return False
 
         page = self.browser.page
@@ -41,10 +41,7 @@ class DropdownHandler:
         element = self._find_dropdown(field_label)
 
         if not element:
-            logger.warning(
-                "Dropdown missing or ambiguous: %s",
-                field_label,
-            )
+            logger.warning("Dropdown missing or ambiguous.")
             return False
 
         try:
@@ -68,10 +65,7 @@ class DropdownHandler:
 
             # Require exactly one valid match.
             if len(matches) != 1:
-                logger.warning(
-                    "Exact option missing or ambiguous: %s",
-                    field_label,
-                )
+                logger.warning("Exact dropdown option missing or ambiguous.")
                 return False
 
             matched_text, matched_value = matches[0]
@@ -84,25 +78,18 @@ class DropdownHandler:
                 field_label,
                 matched_text,
             ):
-                logger.warning(
-                    "Selection verification failed: %s",
-                    field_label,
-                )
+                logger.warning("Dropdown selection verification failed.")
                 return False
 
             self.selections[field_label] = matched_text
 
-            logger.info(
-                "Dropdown selection verified: %s",
-                field_label,
-            )
+            logger.info("Dropdown selection verified.")
 
             return True
 
         except Exception as exc:
             logger.error(
-                "Dropdown selection failed for %s (%s)",
-                field_label,
+                "Dropdown selection failed (%s)",
                 type(exc).__name__,
             )
             return False

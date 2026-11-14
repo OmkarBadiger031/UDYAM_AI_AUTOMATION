@@ -87,15 +87,15 @@ class ErrorHandler:
                 self.errors.append(
                     PortalError(
                         error_type="validation_message",
-                        message=str(msg),
+                        message="Portal validation message detected; manual review required.",
                         is_data_related=True,
                         is_retryable=False,
                         requires_manual=True,
                     )
                 )
 
-        except Exception:
-            logger.exception("Failed to inspect validation messages")
+        except Exception as exc:
+            logger.warning("Validation inspection failed (%s)", type(exc).__name__)
 
         # 2. Check for page load issues.
         if self._page_not_loaded(page):
@@ -164,8 +164,7 @@ class ErrorHandler:
             return self._resolve_validation(error, data)
 
         logger.warning(
-            "No resolution strategy for error type: %s",
-            error_type,
+            "No automatic resolution strategy available."
         )
 
         return False
@@ -188,8 +187,8 @@ class ErrorHandler:
 
             return True
 
-        except Exception:
-            logger.exception("Page reload failed")
+        except Exception as exc:
+            logger.warning("Page reload failed (%s)", type(exc).__name__)
             return False
 
     def _resolve_validation(
@@ -203,11 +202,7 @@ class ErrorHandler:
         """
 
         logger.info(
-            "Validation error requires manual review: "
-            "type=%s, field=%s, data_related=%s",
-            error.error_type,
-            error.field,
-            error.is_data_related,
+            "Validation error requires manual review."
         )
 
         return False
@@ -277,7 +272,7 @@ class ErrorHandler:
                         self.errors.append(
                             PortalError(
                                 error_type="required_field_empty",
-                                message=f"Required field empty: {label}",
+                                message="A required field appears empty.",
                                 field=label,
                                 is_data_related=True,
                                 is_retryable=False,
@@ -288,8 +283,8 @@ class ErrorHandler:
                 except Exception:
                     continue
 
-        except Exception:
-            logger.exception("Failed to inspect required fields")
+        except Exception as exc:
+            logger.warning("Required-field inspection failed (%s)", type(exc).__name__)
 
     def _get_field_label(self, element: Any) -> str:
         """Get a field label without exposing its entered value."""

@@ -72,7 +72,7 @@ class PortalInspector:
                     continue
 
         except Exception as exc:
-            logger.warning("Homepage inspection failed: %s", exc)
+            logger.warning("Homepage inspection failed (%s)", type(exc).__name__)
 
         logger.info(
             "Homepage inspected: %d registration links found",
@@ -258,7 +258,7 @@ class PortalInspector:
                     continue
 
         except Exception as exc:
-            logger.warning("Field detection failed: %s", exc)
+            logger.warning("Field detection failed (%s)", type(exc).__name__)
 
         # Save detected fields
         self.discovered_fields = fields
@@ -367,8 +367,8 @@ class PortalInspector:
 
         except Exception as exc:
             logger.warning(
-                "Error detection failed: %s",
-                exc,
+                "Error detection failed (%s)",
+                type(exc).__name__,
             )
 
         return errors

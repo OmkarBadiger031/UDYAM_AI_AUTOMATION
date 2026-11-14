@@ -13,10 +13,12 @@ from typing import Any
 SENSITIVE_FIELDS = (
     "aadhaar_number",
     "aadhaar",
+    "aadhar",
     "pan_number",
     "pan",
     "bank_account_number",
     "account_number",
+    "account",
     "ifsc_code",
     "ifsc",
     "otp",
@@ -31,14 +33,37 @@ SENSITIVE_FIELDS = (
 
 
 def is_sensitive_key(key: str) -> bool:
-    """Check whether a dictionary key contains sensitive information."""
+    """Check whether a dictionary key identifies sensitive information."""
 
-    key_lower = str(key).lower()
+    key_text = str(key).strip()
 
-    return any(
-        field in key_lower
-        for field in SENSITIVE_FIELDS
+    # Convert camelCase and PascalCase into separate words.
+    key_text = re.sub(
+        r"([a-z0-9])([A-Z])",
+        r"\1_\2",
+        key_text,
     )
+
+    key_lower = key_text.lower()
+
+    # Split the key into individual words.
+    words = {
+        word
+        for word in re.split(r"[^a-z0-9]+", key_lower)
+        if word
+    }
+
+    # Match complete words instead of arbitrary substrings.
+    sensitive_words = set()
+
+    for field in SENSITIVE_FIELDS:
+        sensitive_words.update(
+            word
+            for word in re.split(r"[^a-z0-9]+", field.lower())
+            if word
+        )
+
+    return bool(words.intersection(sensitive_words))
 
 
 def redact_text(text: str) -> str:
@@ -72,7 +97,6 @@ def redact_text(text: str) -> str:
     )
 
     # Bank account numbers when explicitly labelled.
-    # Run before generic Aadhaar detection.
     text = re.sub(
         r"(?i)(bank\s+account(?:\s+number)?|account\s+number|"
         r"account\s+no\.?|a/c\s+no\.?)\s*[:#-]?\s*[A-Z0-9-]{6,20}",
@@ -87,7 +111,7 @@ def redact_text(text: str) -> str:
         text,
     )
 
-    # Aadhaar: 12 digits, optionally separated by spaces or hyphens.
+    # Aadhaar
     text = re.sub(
         r"(?<!\d)\d{4}[\s-]?\d{4}[\s-]?\d{4}(?!\d)",
         "[AADHAAR_REDACTED]",
@@ -126,16 +150,10 @@ def redact_for_ai(data: Any) -> Any:
         return result
 
     if isinstance(data, list):
-        return [
-            redact_for_ai(item)
-            for item in data
-        ]
+        return [redact_for_ai(item) for item in data]
 
     if isinstance(data, tuple):
-        return tuple(
-            redact_for_ai(item)
-            for item in data
-        )
+        return tuple(redact_for_ai(item) for item in data)
 
     if isinstance(data, str):
         return redact_text(data)
@@ -157,16 +175,10 @@ def sanitize_for_log(data: Any) -> Any:
         }
 
     if isinstance(data, list):
-        return [
-            sanitize_for_log(item)
-            for item in data
-        ]
+        return [sanitize_for_log(item) for item in data]
 
     if isinstance(data, tuple):
-        return tuple(
-            sanitize_for_log(item)
-            for item in data
-        )
+        return tuple(sanitize_for_log(item) for item in data)
 
     if isinstance(data, str):
         return redact_text(data)
@@ -187,7 +199,6 @@ def mask_value(value: str | None) -> str:
         return "[EMPTY]"
 
     value = str(value)
-
     redacted = redact_text(value)
 
     if redacted != value:

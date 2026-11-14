@@ -259,7 +259,7 @@ class FormFiller:
                     # Store status, not the user's personal value.
                     results["filled"][field_key] = "verified"
 
-                    logger.info("Field filled and verified: %s", field_key)
+                    logger.info("Form field filled and verified.")
                 else:
                     results["failed"][field_key] = (
                         "Entered value did not pass verification"
@@ -273,8 +273,7 @@ class FormFiller:
                 self.failed_fields[field_key] = "Fill operation failed"
 
                 logger.warning(
-                    "Could not fill field %s (%s)",
-                    field_key,
+                    "Form field filling failed (%s)",
                     type(exc).__name__,
                 )
 
@@ -344,8 +343,7 @@ class FormFiller:
 
         except Exception as exc:
             logger.debug(
-                "Field resolution failed for %s (%s)",
-                field_key,
+                "Field resolution failed (%s)",
                 type(exc).__name__,
             )
             return None, "Field resolution error"

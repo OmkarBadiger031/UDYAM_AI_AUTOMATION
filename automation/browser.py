@@ -85,8 +85,11 @@ class BrowserManager:
 
             route.continue_()
 
-        except Exception:
-            logger.exception("Navigation safety check failed.")
+        except Exception as exc:
+            logger.error(
+                "Navigation safety check failed (%s). Blocking navigation.",
+                type(exc).__name__,
+            )
             route.abort()
 
     def launch(self) -> None:
@@ -218,10 +221,10 @@ class BrowserManager:
                 full_page=True,
             )
 
-            logger.info("Screenshot saved: %s", path)
+            logger.info("Screenshot saved successfully")
 
         except Exception as exc:
-            logger.warning("Screenshot failed: %s", exc)
+            logger.warning("Screenshot failed (%s)", type(exc).__name__)
 
     def close(self) -> None:
         """Close browser resources safely and idempotently."""
@@ -242,7 +245,7 @@ class BrowserManager:
                 logger.info("Browser closed")
 
         except Exception as exc:
-            logger.warning("Error closing browser: %s", exc)
+            logger.warning("Error closing browser (%s)", type(exc).__name__)
 
         # Stop Playwright even if browser.close() fails.
         try:
@@ -251,7 +254,7 @@ class BrowserManager:
                 logger.info("Playwright stopped")
 
         except Exception as exc:
-            logger.warning("Error stopping Playwright: %s", exc)
+            logger.warning("Error stopping Playwright (%s)", type(exc).__name__)
 
     def block_submit_button(self) -> bool:
         """Report whether final submission must remain blocked."""

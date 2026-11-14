@@ -1,3 +1,4 @@
+
 """Main entry point for the Udyam AI Automation System.
 
 Workflow:
@@ -146,7 +147,6 @@ def step2_read_txt() -> str:
     duplicates = detect_duplicates(text.splitlines())
     conflicts = detect_conflicts(text)
 
-    # Display counts only. Do not print raw business information.
     print(f"  Placeholder tokens found: {len(missing)}")
     print(f"  Duplicate lines found: {len(duplicates)}")
     print(f"  Potential conflicts found: {len(conflicts)}")
@@ -159,18 +159,39 @@ def step2_read_txt() -> str:
 # ---------------------------------------------------------
 
 def step3_extract_non_sensitive(text: str) -> dict[str, Any]:
-    """Prepare non-sensitive extraction context."""
+    """Extract protected and tax information locally."""
 
-    print_step("3", "Extract non-sensitive information")
+    print_step("3", "Extract local protected information")
 
-    print(
-        "  Sensitive fields excluded from AI: "
-        "Aadhaar, PAN, bank account, IFSC and OTP"
-    )
+    local_data = {
+        "pan_number": None,
+        "ifsc_code": None,
+        "gstin": None,
+        "gst_applicable": None,
+    }
 
-    print("  Sensitive verification must be handled manually.")
+    for line in text.splitlines():
+        if ":" not in line:
+            continue
 
-    return {}
+        label, value = line.split(":", 1)
+        key = label.strip().casefold()
+        value = value.strip() or None
+
+        if key in ("pan number", "pan"):
+            local_data["pan_number"] = value
+        elif key == "ifsc code":
+            local_data["ifsc_code"] = value
+        elif key == "gstin":
+            local_data["gstin"] = value
+        elif key == "gst applicable":
+            local_data["gst_applicable"] = value
+
+    print("  PAN, IFSC and GST details extracted locally.")
+    print("  IFSC and GST details extracted locally.")
+    print("  Sensitive values are not displayed.")
+
+    return local_data
 
 
 # ---------------------------------------------------------
@@ -220,7 +241,7 @@ def step4_process_with_gemini(text: str) -> Any:
 def step5_generate_structured_json(
     result: Any,
 ) -> dict[str, Any]:
-    """Generate structured JSON."""
+    """Generate and normalize structured JSON."""
 
     print_step("5", "Generate structured JSON")
 
@@ -231,21 +252,92 @@ def step5_generate_structured_json(
             "error": "Extraction failed"
         }
 
-    data = result.structured_data or {}
+    data = dict(result.structured_data or {})
 
-    print("  Structured JSON generated")
+    # Preserve confidence information separately.
+    confidence_data = data.get("confidence") or {}
+
+    if not isinstance(confidence_data, dict):
+        confidence_data = {}
+
+    confidence_data = dict(confidence_data)
+
+    # Sections containing Gemini {value, confidence} fields.
+    sections = [
+        "entrepreneur",
+        "enterprise",
+        "address",
+        "plant",
+        "bank",
+        "financial",
+        "employees",
+        "optional_registrations",
+    ]
+
+    for section in sections:
+
+        section_data = data.get(section)
+
+        if not isinstance(section_data, dict):
+            continue
+
+        normalized_section = {}
+
+        for field, item in section_data.items():
+
+            if (
+                isinstance(item, dict)
+                and "value" in item
+            ):
+
+                normalized_section[field] = item["value"]
+
+                confidence = item.get("confidence")
+
+                if (
+                    isinstance(confidence, (int, float))
+                    and not isinstance(confidence, bool)
+                ):
+                    confidence_data[
+                        f"{section}.{field}"
+                    ] = float(confidence)
+
+            else:
+                normalized_section[field] = item
+
+        data[section] = normalized_section
+
+    # Preserve confidence separately from the actual field values.
+    data["confidence"] = confidence_data
+
+    # Restrict bank information to bank_name.
+    bank_data = data.get("bank") or {}
+
+    if isinstance(bank_data, dict):
+        data["bank"] = {
+            "bank_name": bank_data.get("bank_name")
+        }
+    else:
+        data["bank"] = {}
+
+    print("  Structured JSON normalized successfully.")
+
     print(
         f"  Entrepreneur fields: "
         f"{len(data.get('entrepreneur', {}))}"
     )
+
     print(
         f"  Enterprise fields: "
         f"{len(data.get('enterprise', {}))}"
     )
+
     print(
         f"  NIC classifications: "
         f"{len(data.get('nic_classifications', []))}"
     )
+
+    print("  Confidence information preserved.")
 
     return data
 
@@ -256,40 +348,138 @@ def step5_generate_structured_json(
 
 def step6_validate_information(
     data: dict[str, Any],
+    local_protected_data: dict[str, Any] | None = None,
 ) -> Any:
-    """Validate applicable information."""
+    """Validate normalized extracted information."""
 
     print_step("6", "Validate information")
 
+    normalized_data = dict(data or {})
+
+    # Normalize Gemini warnings.
+    warnings = normalized_data.get("warnings") or []
+
+    if not isinstance(warnings, list):
+        warnings = [warnings]
+
+    normalized_warnings = []
+
+    for warning in warnings:
+
+        if isinstance(warning, str):
+
+            normalized_warnings.append({
+                "message": warning,
+                "severity": "info",
+            })
+
+        elif isinstance(warning, dict):
+
+            normalized_warnings.append(warning)
+
+    normalized_data["warnings"] = normalized_warnings
+
+    # Keep bank name from AI, but IFSC only from local extraction.
+    bank_data = normalized_data.get("bank") or {}
+    local_protected_data = local_protected_data or {}
+
+    # PAN is supplied only from local extraction, never from Gemini.
+    normalized_data["pan_number"] = local_protected_data.get("pan_number")
+
+    normalized_data["bank"] = {
+        "bank_name": (
+            bank_data.get("bank_name")
+            if isinstance(bank_data, dict)
+            else None
+        ),
+        "ifsc_code": local_protected_data.get("ifsc_code"),
+    }
+
+    # Preserve AI financial values, but use locally extracted GST details.
+    financial_data = normalized_data.get("financial") or {}
+
+    if not isinstance(financial_data, dict):
+        financial_data = {}
+
+    financial_data["gstin"] = local_protected_data.get("gstin")
+    financial_data["gst_applicable"] = (
+        local_protected_data.get("gst_applicable")
+    )
+
+    normalized_data["financial"] = financial_data
+
+    # Convert normalized data into the Pydantic model.
     try:
-        udyam_data = (
-            UdyamRegistrationData(**data)
-            if data
-            else UdyamRegistrationData()
+
+        udyam_data = UdyamRegistrationData(
+            **normalized_data
         )
 
     except Exception as exc:
+
         logger.error(
             "Model conversion failed (%s)",
             type(exc).__name__,
         )
 
-        print("  Model conversion warning.")
+        if hasattr(exc, "errors"):
 
-        udyam_data = UdyamRegistrationData()
+            for issue in exc.errors():
 
+                field = ".".join(
+                    str(part)
+                    for part in issue.get("loc", ())
+                )
+
+                error_type = issue.get(
+                    "type",
+                    "unknown",
+                )
+
+                logger.error(
+                    "Validation issue: field=%s, type=%s",
+                    field,
+                    error_type,
+                )
+
+        print("  Model conversion failed.")
+        print("  Review validation issues in the log.")
+
+        raise RuntimeError(
+            "Extracted information could not be converted "
+            "into the validation model."
+        ) from None
+
+    # Run field validation.
     validator = DataValidator(udyam_data)
     report = validator.validate_all()
 
+    # Run business rule validation.
     rules_engine = BusinessRulesEngine(udyam_data)
     violations = rules_engine.evaluate_all()
 
-    print(f"  Valid fields: {report.summary.get('VALID', 0)}")
-    print(f"  Missing fields: {report.summary.get('MISSING', 0)}")
-    print(f"  Invalid fields: {report.summary.get('INVALID', 0)}")
-    print(f"  Business rule violations: {len(violations)}")
+    print(
+        f"  Valid fields: "
+        f"{report.summary.get('VALID', 0)}"
+    )
+
+    print(
+        f"  Missing fields: "
+        f"{report.summary.get('MISSING', 0)}"
+    )
+
+    print(
+        f"  Invalid fields: "
+        f"{report.summary.get('INVALID', 0)}"
+    )
+
+    print(
+        f"  Business rule violations: "
+        f"{len(violations)}"
+    )
 
     for violation in violations:
+
         safe_message = mask_text(
             str(violation.message)
         )
@@ -398,9 +588,7 @@ def step9_request_nic_confirmation(
         return False
 
     if nic_result.primary:
-        print(
-            f"\n  Primary NIC recommendation:"
-        )
+        print("\n  Primary NIC recommendation:")
         print(
             f"  {nic_result.primary.code} - "
             f"{nic_result.primary.description}"
@@ -1095,7 +1283,7 @@ def main() -> int:
         steps["txt_read"] = True
 
         # STEP 3
-        step3_extract_non_sensitive(text)
+        local_protected_data = step3_extract_non_sensitive(text)
 
         steps["non_sensitive_extracted"] = True
 
@@ -1119,7 +1307,10 @@ def main() -> int:
             )
 
         # STEP 6
-        validation = step6_validate_information(data)
+        validation = step6_validate_information(
+            data,
+            local_protected_data,
+        )
 
         steps["validation_done"] = True
 
@@ -1187,6 +1378,37 @@ def main() -> int:
                     "technical_submission_prevention_guaranteed": False,
                 },
             )
+
+            return 0
+
+        # DRY RUN SAFETY CHECK
+        import os
+
+        dry_run = (
+            os.getenv("DRY_RUN", "true").strip().lower()
+            == "true"
+        )
+
+        if dry_run:
+            print("\nDRY RUN MODE ENABLED")
+            print("  Steps 12-22 will not be executed.")
+            print("  No browser will be launched.")
+            print("  No portal fields will be filled.")
+            print("  No registration submission will occur.")
+
+            report_gen = ReportGenerator()
+
+            step23_generate_execution_report(
+                report_gen=report_gen,
+                status="dry_run_completed",
+                steps=steps,
+                errors=errors,
+                manual_actions=manual_actions,
+                review_result=None,
+                browser=None,
+            )
+
+            steps["report_generated"] = True
 
             return 0
 
@@ -1308,8 +1530,6 @@ def main() -> int:
             steps["final_review_reached"] = reached_review
 
             # STEP 22
-            # Arm the guard before deciding whether the
-            # review-ready checkpoint was achieved.
             step22_stop_before_submit(
                 browser,
                 review_verifier,
@@ -1318,7 +1538,6 @@ def main() -> int:
             steps["stopped_before_submit"] = True
             steps["safety_guard_armed"] = True
 
-            # Stop if verification or review-stage detection failed.
             if not review_result.success:
                 raise RuntimeError(
                     "Field verification failed. "
@@ -1379,7 +1598,6 @@ def main() -> int:
             "message": type(exc).__name__,
         })
 
-        # Attempt to generate a failure report.
         try:
 
             if report_gen is None:
@@ -1406,7 +1624,6 @@ def main() -> int:
 
     finally:
 
-        # Ensure browser cleanup after every outcome.
         if browser is not None:
 
             try:

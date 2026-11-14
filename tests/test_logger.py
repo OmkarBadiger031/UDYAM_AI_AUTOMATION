@@ -76,3 +76,35 @@ def test_repeated_setup_closes_old_handlers(tmp_path):
         for handler in logger.handlers[:]:
             logger.removeHandler(handler)
             handler.close()
+
+
+def test_exception_traceback_is_redacted_from_console_and_file(
+    tmp_path,
+    capsys,
+):
+    logger = setup_logging(log_dir=str(tmp_path))
+    child_logger = get_logger("exception_privacy_test")
+
+    secret = "ABCDE1234F"
+
+    try:
+        try:
+            raise ValueError(f"Sensitive test value: {secret}")
+        except ValueError:
+            child_logger.exception("A test exception occurred")
+
+        for handler in logger.handlers:
+            handler.flush()
+
+        console_output = capsys.readouterr().err
+        file_output = (tmp_path / "app.log").read_text(
+            encoding="utf-8"
+        )
+
+        assert secret not in console_output
+        assert secret not in file_output
+
+    finally:
+        for handler in logger.handlers[:]:
+            handler.close()
+        logger.handlers.clear()

@@ -122,8 +122,7 @@ class ReviewVerifier:
                 result.details[field_key] = "verification_error"
 
                 logger.warning(
-                    "Review verification failed for %s (%s)",
-                    field_key,
+                    "Review verification failed (%s)",
                     type(exc).__name__,
                 )
 

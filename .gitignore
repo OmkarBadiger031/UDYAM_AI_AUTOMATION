@@ -46,3 +46,11 @@ input/business_data.txt
 # Local safety backups
 *.bak
 safety_backup_*/
+
+# Generated runtime output
+output/
+
+# Local backup files
+*.before_*_backup
+*.step*_backup
+*.damaged_backup.py

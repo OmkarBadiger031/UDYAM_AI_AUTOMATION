@@ -88,21 +88,21 @@ class ValidationReport:
 
 
 def validate_pan(value: str | None) -> FieldValidation:
-    """Validate PAN format."""
+    """Validate PAN format without retaining the sensitive value."""
     if not value:
         return FieldValidation("pan_number", MISSING, None, "PAN is required")
     if PAN_REGEX.match(value.strip().upper()):
-        return FieldValidation("pan_number", VALID, value.strip().upper())
-    return FieldValidation("pan_number", INVALID, value, "PAN must match format ABCDE1234F")
+        return FieldValidation("pan_number", VALID, None, "PAN format is valid")
+    return FieldValidation("pan_number", INVALID, None, "PAN format is invalid")
 
 
 def validate_ifsc(value: str | None) -> FieldValidation:
-    """Validate IFSC code format."""
+    """Validate IFSC format without retaining the sensitive value."""
     if not value:
         return FieldValidation("ifsc_code", MISSING, None, "IFSC code is required")
     if IFSC_REGEX.match(value.strip().upper()):
-        return FieldValidation("ifsc_code", VALID, value.strip().upper())
-    return FieldValidation("ifsc_code", INVALID, value, "IFSC must match format SBIN0001234")
+        return FieldValidation("ifsc_code", VALID, None, "IFSC format is valid")
+    return FieldValidation("ifsc_code", INVALID, None, "IFSC format is invalid")
 
 
 def validate_pin(value: str | None) -> FieldValidation:
@@ -192,8 +192,8 @@ def validate_gstin(value: str | None) -> FieldValidation:
         return FieldValidation("gstin", OPTIONAL, None, "GSTIN is optional (only if GST applicable)")
     gstin = value.strip().upper()
     if re.match(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$", gstin):
-        return FieldValidation("gstin", VALID, gstin)
-    return FieldValidation("gstin", INVALID, value, "Invalid GSTIN format")
+        return FieldValidation("gstin", VALID, None, "GSTIN format is valid")
+    return FieldValidation("gstin", INVALID, None, "Invalid GSTIN format")
 
 
 class DataValidator:
@@ -231,7 +231,7 @@ class DataValidator:
         r.add(self._required_check("address.district", self.data.address.district))
 
         # Bank
-        r.add(validate_ifsc(getattr(self.data, "ifsc_code", None) or self._get_flat("ifsc_code")))
+        r.add(validate_ifsc(self.data.bank.ifsc_code))
         r.add(self._required_check("bank.bank_name", self.data.bank.bank_name))
 
         # Financial

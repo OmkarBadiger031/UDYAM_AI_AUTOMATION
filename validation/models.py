@@ -54,7 +54,8 @@ class Bank(BaseModel):
 class Financial(BaseModel):
     investment: Optional[Decimal] = Field(default=None, description="Investment in INR, null if missing")
     turnover: Optional[Decimal] = Field(default=None, description="Turnover in INR, null if missing")
-    gstin: Optional[str] = None
+    # Sensitive GSTIN: never include in serialized output.
+    gstin: Optional[str] = Field(default=None, exclude=True)
     gst_applicable: Optional[str] = Field(default=None, description="Yes/No")
 
 
@@ -92,6 +93,8 @@ class ExtractionWarning(BaseModel):
 class UdyamRegistrationData(BaseModel):
     """Complete structured registration data."""
 
+    # Sensitive PAN: never include in serialized output.
+    pan_number: Optional[str] = Field(default=None, exclude=True)
     entrepreneur: Entrepreneur = Field(default_factory=Entrepreneur)
     enterprise: Enterprise = Field(default_factory=Enterprise)
     address: Address = Field(default_factory=Address)
