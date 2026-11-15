@@ -36,7 +36,7 @@ The system is designed to:
 - Dry-run safety mode.
 - Final submission protection.
 
-**Implementation note:** Some integrations remain unverified. Gemini API integration has not been tested with a configured API key, confirmed portal field mappings are currently empty, and live portal automation has not been independently tested.
+**Implementation note:** Gemini API integration was successfully tested using synthetic business information. NIC recommendations were generated successfully, and the workflow demonstrated controlled cancellation when recommendations were not confirmed. Confirmed portal field mappings remain empty, and live portal automation has not been independently tested.
 
 ## Technology Stack
 
@@ -56,13 +56,12 @@ UDYAM_AI_AUTOMATION/
 |
 +-- ai/
 +-- automation/
++-- docs/
++-- input/
 +-- reports/
 +-- tests/
 +-- utils/
 +-- validation/
-+-- input/
-+-- output/
-+-- logs/
 |
 +-- config.py
 +-- main.py
@@ -97,7 +96,7 @@ python -m venv venv
 
 Create a local `.env` file using `.env.example` as a reference.
 
-Configure the Gemini API key locally if you intend to test Gemini integration.
+Add your Gemini API key locally if you intend to run AI-powered functionality.
 
 **Never upload `.env` files or API keys to GitHub.**
 
@@ -155,7 +154,8 @@ SubmitGuard provides an additional browser-side precaution. It is not an absolut
 | Final submission blocking configuration | Verified enabled |
 | SubmitGuard | Automated tests passed; not an absolute guarantee |
 | Privacy-related tests | Passed |
-| Gemini API integration | Not verified with a configured API key |
+| Gemini API integration | Successfully tested with synthetic data |
+| NIC recommendation workflow | Successfully tested with synthetic data |
 | Confirmed portal field mappings | Currently empty |
 | Live portal automation | Not tested |
 | Independent security audit | Not performed |
