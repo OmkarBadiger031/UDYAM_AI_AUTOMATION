@@ -1,0 +1,10 @@
+﻿Business Name: Demo Bakery
+Entrepreneur Name: Demo User
+Business Type: Micro Enterprise
+Organization Type: Proprietorship
+Business Activity: Manufacturing of bread, cakes and bakery products
+Number of Employees: 3
+Plant and Machinery Investment: 500000
+Annual Turnover: 1200000
+District: Example District
+State: Karnataka

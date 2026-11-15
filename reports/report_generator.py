@@ -58,6 +58,7 @@ class ReportGenerator:
 
         allowed_statuses = {
             "paused",
+            "cancelled",
             "completed",
             "dry_run_completed",
             "failed",

@@ -36,6 +36,7 @@ guarantee against every possible browser submission path.
 from __future__ import annotations
 
 import sys
+import os
 from pathlib import Path
 from typing import Any
 
@@ -80,7 +81,7 @@ from validation.validator import DataValidator
 
 logger = get_logger("main")
 
-INPUT_FILE = get_project_path("input", "business_data.txt")
+INPUT_FILE = get_project_path("input", os.getenv("UDYAM_INPUT_FILE", "business_data.txt"))
 
 
 def print_step(step: str, message: str) -> None:
@@ -1335,10 +1336,32 @@ def main() -> int:
         steps["nic_confirmation_received"] = nic_confirmed
 
         if not nic_confirmed:
-            raise RuntimeError(
-                "NIC recommendations were not confirmed. "
-                "Workflow stopped."
+            print(
+                "\nWorkflow cancelled: NIC recommendations "
+                "were not confirmed."
             )
+
+            report_gen = ReportGenerator()
+            report_gen.generate_execution_report(
+                status="cancelled",
+                steps=steps,
+                errors=errors,
+                manual_actions=[
+                    "Review NIC recommendations before restarting."
+                ],
+                final_review={},
+                submission_safety={
+                    "application_issued_final_submit_action": False,
+                    "registration_completion_confirmed": False,
+                    "safety_guard_installed": False,
+                    "safety_guard_armed": False,
+                    "automation_stopped_before_submission": True,
+                    "technical_submission_prevention_guaranteed": False,
+                },
+            )
+
+            print("Cancellation report generated.")
+            return 0
 
         # STEP 10
         report_gen = ReportGenerator()
